@@ -33,11 +33,21 @@ public class ExternalGunAppearance {
     /** 几何键只包含会改变捕获顶点或材质的属性。 */
     public record GeometryKey(long resourceRevision, ResourceLocation displayId,
                               List<AttachmentKey> attachments, boolean bullet,
-                              boolean ammo, boolean useLod) {
+                              boolean ammo, boolean useLod, boolean skipAttachments) {
+        public GeometryKey(long resourceRevision, ResourceLocation displayId,
+                           List<AttachmentKey> attachments, boolean bullet,
+                           boolean ammo, boolean useLod) {
+            this(resourceRevision, displayId, attachments, bullet, ammo, useLod, false);
+        }
     }
 
     public record Snapshot(GeometryKey key, ItemStack stack, GunDisplayInstance display,
-                           ExternalGunModel model, ResourceLocation texture, boolean useLod) {
+                           ExternalGunModel model, ResourceLocation texture, boolean useLod,
+                           boolean skipAttachments) {
+        public Snapshot(GeometryKey key, ItemStack stack, GunDisplayInstance display,
+                        ExternalGunModel model, ResourceLocation texture, boolean useLod) {
+            this(key, stack, display, model, texture, useLod, false);
+        }
     }
 
     public record Variants(Snapshot near, Snapshot far) {
@@ -70,6 +80,10 @@ public class ExternalGunAppearance {
      * 即时物品捕获在当前渲染调用返回前完成，可以直接使用调用方的物品栈。
      */
     public static Resolution resolve(ItemStack source, boolean copyStack) {
+        return resolve(source, copyStack, false);
+    }
+
+    public static Resolution resolve(ItemStack source, boolean copyStack, boolean skipAttachments) {
         if (source.isEmpty()) {
             return Resolution.UNSUPPORTED;
         }
@@ -84,7 +98,7 @@ public class ExternalGunAppearance {
             return Resolution.UNSUPPORTED;
         }
 
-        List<AttachmentModels> dependencies = attachmentModels(gun, source);
+        List<AttachmentModels> dependencies = skipAttachments ? List.of() : attachmentModels(gun, source);
         if (dependencies == null) {
             return Resolution.UNSUPPORTED;
         }
@@ -124,8 +138,8 @@ public class ExternalGunAppearance {
         List<AttachmentKey> attachmentKeys = List.copyOf(attachments);
         boolean bullet = gun.hasBulletInBarrel(stack);
         boolean ammo = gun.getCurrentAmmoCount(stack) > 0;
-        GeometryKey nearKey = new GeometryKey(revision, display.getDisplayId(), attachmentKeys, bullet, ammo, false);
-        Snapshot near = new Snapshot(nearKey, stack, display, model, texture, false);
+        GeometryKey nearKey = new GeometryKey(revision, display.getDisplayId(), attachmentKeys, bullet, ammo, false, skipAttachments);
+        Snapshot near = new Snapshot(nearKey, stack, display, model, texture, false, skipAttachments);
         Snapshot far = near;
         if (lodAffectsGeometry) {
             ExternalGunModel farModel = lod == null ? model : lod.getLeft();
@@ -133,8 +147,8 @@ public class ExternalGunAppearance {
             if (farModel == null || farTexture == null) {
                 return Resolution.UNSUPPORTED;
             }
-            GeometryKey farKey = new GeometryKey(revision, display.getDisplayId(), attachmentKeys, bullet, ammo, true);
-            far = new Snapshot(farKey, stack, display, farModel, farTexture, true);
+            GeometryKey farKey = new GeometryKey(revision, display.getDisplayId(), attachmentKeys, bullet, ammo, true, skipAttachments);
+            far = new Snapshot(farKey, stack, display, farModel, farTexture, true, skipAttachments);
         }
         return new Resolution(Status.READY, new Variants(near, far));
     }

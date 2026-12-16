@@ -3,6 +3,7 @@ package com.tacz.guns.client.animation.third;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.client.other.ThirdPersonManager;
 import com.tacz.guns.api.entity.IGunOperator;
+import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,9 +17,17 @@ public class InnerThirdPersonManager {
         }
         if (entityIn instanceof IGunOperator operator) {
             ItemStack mainHandItem = entityIn.getMainHandItem();
+            if (IGun.getIGunOrNull(mainHandItem) == null) {
+                ThirdPersonAnimationThrottler.onEntityUnload(entityIn.getUUID());
+                return;
+            }
+            if (!ThirdPersonAnimationThrottler.shouldUpdateBonePose(entityIn, rightArm, leftArm, body, head)) {
+                return;
+            }
             TimelessAPI.getGunDisplay(mainHandItem).ifPresent(display -> {
                 if (!PlayerAnimatorCompat.hasPlayerAnimator3rd(entityIn, display)) {
                     playVanillaAnimation(entityIn, rightArm, leftArm, body, head, operator, display);
+                    ThirdPersonAnimationThrottler.captureBonePose(entityIn, rightArm, leftArm, body, head);
                 }
             });
         }

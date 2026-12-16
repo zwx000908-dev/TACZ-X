@@ -31,6 +31,13 @@ public class RenderConfig {
     public static ForgeConfigSpec.BooleanValue BLOCK_ENTITY_TRANSLUCENT;
     public static ForgeConfigSpec.BooleanValue DISPLAY_GUN_VBO;
     public static ForgeConfigSpec.BooleanValue STATIC_ITEM_GUN_VBO;
+    public static ForgeConfigSpec.BooleanValue ENABLE_STATIC_GUN_VBO_CACHE;
+    public static ForgeConfigSpec.IntValue THIRD_PERSON_LOD_DISTANCE;
+    public static ForgeConfigSpec.IntValue THIRD_PERSON_ATTACHMENT_CULL_DISTANCE;
+    public static ForgeConfigSpec.IntValue THIRD_PERSON_GUN_CULL_DISTANCE;
+    public static ForgeConfigSpec.BooleanValue ENABLE_THIRD_PERSON_ANIMATION_THROTTLING;
+    public static ForgeConfigSpec.IntValue THIRD_PERSON_ANIM_NEAR_DISTANCE;
+    public static ForgeConfigSpec.IntValue THIRD_PERSON_ANIM_MID_DISTANCE;
     public static ForgeConfigSpec.BooleanValue EXPERIMENTAL_SCOPE_LENS;
     public static ForgeConfigSpec.BooleanValue SCOPE_THERMAL_ENABLE;
     public static ForgeConfigSpec.BooleanValue ENABLE_OCULAR_INFLATE;
@@ -119,6 +126,27 @@ public class RenderConfig {
 
         builder.comment("Experimental SBM VBO rendering for third-person held, dropped and fixed guns outside GUI screens.");
         STATIC_ITEM_GUN_VBO = builder.define("EnableStaticItemGunVbo", true);
+
+        builder.comment("Enable Blaze3D static VertexBuffer (VBO) cache for static, LOD, ground, fixed, and frozen third-person gun models when SBM VBO is unavailable. Automatically falls back when Iris/Oculus shaders are active.");
+        ENABLE_STATIC_GUN_VBO_CACHE = builder.define("EnableStaticGunVboCache", true);
+
+        builder.comment("Distance (in blocks) beyond which third-person held guns force GunLod low-poly rendering and skip redundant muzzle/effect calculations. 0 disables this override.");
+        THIRD_PERSON_LOD_DISTANCE = builder.defineInRange("ThirdPersonLodDistance", 16, 0, 512);
+
+        builder.comment("Distance (in blocks) beyond which third-person held guns skip attachment detail rendering and keep only the gun body. 0 disables attachment culling.");
+        THIRD_PERSON_ATTACHMENT_CULL_DISTANCE = builder.defineInRange("ThirdPersonAttachmentCullDistance", 32, 0, 512);
+
+        builder.comment("Distance (in blocks) beyond which third-person held guns are completely culled. 0 disables gun culling.");
+        THIRD_PERSON_GUN_CULL_DISTANCE = builder.defineInRange("ThirdPersonGunCullDistance", 64, 0, 512);
+
+        builder.comment("Enable distance-based animation throttling for third-person entities (<=near: 30 FPS, near..mid: 15 FPS, >mid: freeze non-critical bone updates). First-person animations are unaffected.");
+        ENABLE_THIRD_PERSON_ANIMATION_THROTTLING = builder.define("EnableThirdPersonAnimationThrottling", true);
+
+        builder.comment("Near distance threshold (in blocks) for 30 FPS third-person animation throttling.");
+        THIRD_PERSON_ANIM_NEAR_DISTANCE = builder.defineInRange("ThirdPersonAnimNearDistance", 16, 0, 512);
+
+        builder.comment("Mid distance threshold (in blocks) for 15 FPS third-person animation throttling; beyond this distance non-critical third-person bone animations are frozen.");
+        THIRD_PERSON_ANIM_MID_DISTANCE = builder.defineInRange("ThirdPersonAnimMidDistance", 32, 0, 512);
 
         builder.comment("Enable scope lens effects configured by each attachment display. Uses the existing scope window and keeps the normal aiming magnification.");
         EXPERIMENTAL_SCOPE_LENS = builder.define("EnableExperimentalScopeLens", true);

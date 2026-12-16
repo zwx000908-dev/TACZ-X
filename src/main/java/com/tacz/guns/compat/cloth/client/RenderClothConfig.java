@@ -127,6 +127,34 @@ public class RenderClothConfig {
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.static_item_gun_vbo.desc"))
                 .setSaveConsumer(RenderConfig.STATIC_ITEM_GUN_VBO::set).build());
 
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.static_gun_vbo_cache"), RenderConfig.ENABLE_STATIC_GUN_VBO_CACHE.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.static_gun_vbo_cache.desc"))
+                .setSaveConsumer(RenderConfig.ENABLE_STATIC_GUN_VBO_CACHE::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.third_person_lod_distance"), RenderConfig.THIRD_PERSON_LOD_DISTANCE.get())
+                .setMin(0).setMax(512).setDefaultValue(16).setTooltip(Component.translatable("config.tacz.client.render.third_person_lod_distance.desc"))
+                .setSaveConsumer(RenderConfig.THIRD_PERSON_LOD_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.third_person_attachment_cull_distance"), RenderConfig.THIRD_PERSON_ATTACHMENT_CULL_DISTANCE.get())
+                .setMin(0).setMax(512).setDefaultValue(32).setTooltip(Component.translatable("config.tacz.client.render.third_person_attachment_cull_distance.desc"))
+                .setSaveConsumer(RenderConfig.THIRD_PERSON_ATTACHMENT_CULL_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.third_person_gun_cull_distance"), RenderConfig.THIRD_PERSON_GUN_CULL_DISTANCE.get())
+                .setMin(0).setMax(512).setDefaultValue(64).setTooltip(Component.translatable("config.tacz.client.render.third_person_gun_cull_distance.desc"))
+                .setSaveConsumer(RenderConfig.THIRD_PERSON_GUN_CULL_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.third_person_anim_throttling"), RenderConfig.ENABLE_THIRD_PERSON_ANIMATION_THROTTLING.get())
+                .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.third_person_anim_throttling.desc"))
+                .setSaveConsumer(RenderConfig.ENABLE_THIRD_PERSON_ANIMATION_THROTTLING::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.third_person_anim_near_distance"), RenderConfig.THIRD_PERSON_ANIM_NEAR_DISTANCE.get())
+                .setMin(0).setMax(512).setDefaultValue(16).setTooltip(Component.translatable("config.tacz.client.render.third_person_anim_near_distance.desc"))
+                .setSaveConsumer(RenderConfig.THIRD_PERSON_ANIM_NEAR_DISTANCE::set).build());
+
+        render.addEntry(entryBuilder.startIntField(Component.translatable("config.tacz.client.render.third_person_anim_mid_distance"), RenderConfig.THIRD_PERSON_ANIM_MID_DISTANCE.get())
+                .setMin(0).setMax(512).setDefaultValue(32).setTooltip(Component.translatable("config.tacz.client.render.third_person_anim_mid_distance.desc"))
+                .setSaveConsumer(RenderConfig.THIRD_PERSON_ANIM_MID_DISTANCE::set).build());
+
         render.addEntry(entryBuilder.startBooleanToggle(Component.translatable("config.tacz.client.render.scope_lens_enable"), RenderConfig.EXPERIMENTAL_SCOPE_LENS.get())
                 .setDefaultValue(true).setTooltip(Component.translatable("config.tacz.client.render.scope_lens_enable.desc"))
                 .setSaveConsumer(RenderConfig.EXPERIMENTAL_SCOPE_LENS::set).build());

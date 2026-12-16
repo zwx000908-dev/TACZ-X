@@ -271,13 +271,27 @@ public class BedrockGunModel extends BedrockAnimatedModel {
     }
 
     public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, float red, float green, float blue, float alpha, MultiBufferSource bufferSource) {
+        render(matrixStack, gunItem, transformType, renderType, light, overlay, red, green, blue, alpha, bufferSource, false);
+    }
+
+    public void render(PoseStack matrixStack, ItemStack gunItem, ItemDisplayContext transformType, RenderType renderType, int light, int overlay, float red, float green, float blue, float alpha, MultiBufferSource bufferSource, boolean skipAttachments) {
         IGun iGun = IGun.getIGunOrNull(gunItem);
         if (iGun == null) {
             return;
         }
         currentGunItem = gunItem;
         currentExtendMagLevel = 0;
+        renderMount = false;
         adapterToRender.clear();
+        if (skipAttachments && !transformType.firstPerson()) {
+            for (AttachmentType type : AttachmentType.values()) {
+                if (type != AttachmentType.NONE) {
+                    currentAttachmentItem.put(type, ItemStack.EMPTY);
+                }
+            }
+            super.render(matrixStack, transformType, renderType, light, overlay, red, green, blue, alpha, bufferSource);
+            return;
+        }
         // 更新配件物品的缓存，以供渲染使用
         for (AttachmentType type : AttachmentType.values()) {
             if (type == AttachmentType.NONE) {

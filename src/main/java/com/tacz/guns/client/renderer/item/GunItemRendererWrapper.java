@@ -336,10 +336,22 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 return;
             }
 
-            // vbo
-            boolean outsideHighPolyDistance = !RenderDistance.inRenderHighPolyModelDistance(poseStack);
+            // 第三人称距离分级判定（使用平方距离 distanceToSqr，避免开方）
+            boolean isThirdPerson = transformType == THIRD_PERSON_RIGHT_HAND;
+            double thirdPersonDistSqr = isThirdPerson ? RenderDistance.getThirdPersonDistanceSqr(poseStack) : -1.0D;
+            // 3. 超远距离（默认 > 64 格）：直接跳过整把枪械渲染
+            if (isThirdPerson && RenderDistance.shouldCullThirdPersonGun(thirdPersonDistSqr)) {
+                return;
+            }
+            // 2. 远距离（默认 > 32 格）：跳过配件细节渲染，仅保留枪身
+            boolean skipAttachments = isThirdPerson && RenderDistance.shouldSkipThirdPersonAttachments(thirdPersonDistSqr);
+            // 1. 中远距离（默认 > 16 格）：强制切换 GunLod 低模渲染，跳过枪口位置链等冗余计算
+            boolean forceThirdPersonLod = isThirdPerson && RenderDistance.shouldForceThirdPersonLod(thirdPersonDistSqr);
+            boolean outsideHighPolyDistance = forceThirdPersonLod || !RenderDistance.inRenderHighPolyModelDistance(poseStack);
+
+            // SBM VBO 路径
             StaticGunRenderResult vbo = ExternalGunItemVboRenderer.tryRender(
-                    stack, transformType, outsideHighPolyDistance,
+                    stack, transformType, outsideHighPolyDistance, skipAttachments,
                     poseStack, pBuffer, pPackedLight, pPackedOverlay
             );
 
@@ -347,7 +359,7 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 return;
             }
 
-            // 回退
+            // 回退路径（含 Blaze3D StaticGunVboCache 与原版 MultiBufferSource）
             BedrockGunModel gunModel;
             ResourceLocation gunTexture;
             Pair<BedrockGunModel, ResourceLocation> lodModel = gunIndex.getLodModel();
@@ -363,15 +375,25 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
                 renderSlotTexture(poseStack, pBuffer, pPackedLight, pPackedOverlay, gunIndex.getSlotTexture());
                 return;
             }
+
+            boolean isStaticVboContext = useLod
+                    || transformType == GROUND
+                    || (transformType == FIXED && !ScreenItemVboContext.isActive())
+                    || (isThirdPerson && (skipAttachments || RenderDistance.isThirdPersonAnimationFrozen(thirdPersonDistSqr)));
+            if (StaticGunVboCache.tryRender(stack, gunIndex, gunModel, gunTexture, transformType,
+                    useLod, skipAttachments, isStaticVboContext, poseStack, pPackedLight, pPackedOverlay)) {
+                return;
+            }
+
             GunItemTransforms.apply(transformType, gunIndex.getTransform().getScale(), gunModel, poseStack);
             // 渲染枪械模型
             float alpha = ItemPreviewRenderContext.alpha();
             RenderType renderType = ItemPreviewRenderContext.isPreview() ? RenderType.entityTranslucent(gunTexture) : RenderType.entityCutout(gunTexture);
-            
-            gunModel.render(poseStack, stack, transformType, renderType, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, alpha, pBuffer);
 
-            // 第三人称持枪渲染：捕获枪口世界坐标，触发第三人称枪口粒子
-            if (transformType == THIRD_PERSON_RIGHT_HAND) {
+            gunModel.render(poseStack, stack, transformType, renderType, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, alpha, pBuffer, skipAttachments);
+
+            // 第三人称持枪渲染：仅近距非 LOD 路径捕获枪口世界坐标，进入 LOD/远距分支后跳过冗余枪口位置链计算
+            if (isThirdPerson && !useLod && !forceThirdPersonLod && !skipAttachments) {
                 captureThirdPersonMuzzle(poseStack, gunModel);
             }
         }, () -> {

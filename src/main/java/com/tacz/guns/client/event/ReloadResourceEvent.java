@@ -1,5 +1,6 @@
 package com.tacz.guns.client.event;
 
+import com.tacz.guns.client.renderer.item.StaticGunVboCache;
 import com.tacz.guns.client.resource.InternalAssetLoader;
 import com.tacz.guns.client.sound.SoundPlayManager;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,7 @@ public class ReloadResourceEvent {
             // InternalAssetLoader 需要加载一些默认的动画、模型，需要先于枪包加载。
             InternalAssetLoader.onResourceReload();
             SoundPlayManager.clearSoundResourceCache();
+            StaticGunVboCache.clearAll();
 //            ClientReloadManager.reloadAllPack();
         }
     }

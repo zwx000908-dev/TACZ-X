@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.tacz.guns.client.renderer.block.DisplayGunGeometry;
 import com.tacz.guns.client.renderer.external.ExternalGunAppearance;
 import com.tacz.guns.client.renderer.external.ExternalGunEffects;
+import com.tacz.guns.compat.oculus.OculusCompat;
 import com.tacz.guns.config.client.RenderConfig;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
@@ -27,9 +28,19 @@ public class ExternalGunItemVboRenderer {
     private record ItemGeometryKey(ExternalGunAppearance.GeometryKey appearance, ItemDisplayContext context) {
     }
 
+    public static void clearCache() {
+        StaticMeshRenderer.invalidateOwner(OWNER);
+    }
+
     public static StaticGunRenderResult tryRender(ItemStack stack, ItemDisplayContext context,
                                                   boolean useLod, PoseStack pose, MultiBufferSource buffers,
                                                   int packedLight, int packedOverlay) {
+        return tryRender(stack, context, useLod, false, pose, buffers, packedLight, packedOverlay);
+    }
+
+    public static StaticGunRenderResult tryRender(ItemStack stack, ItemDisplayContext context,
+                                                  boolean useLod, boolean skipAttachments, PoseStack pose,
+                                                  MultiBufferSource buffers, int packedLight, int packedOverlay) {
         if (!RenderConfig.STATIC_ITEM_GUN_VBO.get()) {
             if (wasEnabled) {
                 StaticMeshRenderer.invalidateOwner(OWNER);
@@ -38,6 +49,10 @@ public class ExternalGunItemVboRenderer {
             return StaticGunRenderResult.UNSUPPORTED;
         }
         wasEnabled = true;
+        // 检测到光影（Iris / Oculus）启用或处于阴影通道时，自动回退到原版 MultiBufferSource 渲染路径
+        if (OculusCompat.isUsingRenderPack() || OculusCompat.isRenderShadow()) {
+            return StaticGunRenderResult.UNSUPPORTED;
+        }
         if (!StaticMeshRenderer.isOwnerEnabled(OWNER)) {
             return StaticGunRenderResult.UNSUPPORTED;
         }
@@ -51,7 +66,7 @@ public class ExternalGunItemVboRenderer {
         if (!StaticMeshRenderer.supportsInstanceAttributes(packedLight, packedOverlay)) {
             return StaticGunRenderResult.UNSUPPORTED;
         }
-        ExternalGunAppearance.Resolution resolution = ExternalGunAppearance.resolve(stack, false);
+        ExternalGunAppearance.Resolution resolution = ExternalGunAppearance.resolve(stack, false, skipAttachments);
         if (resolution.pending()) {
             return StaticGunRenderResult.PENDING;
         }
@@ -72,7 +87,8 @@ public class ExternalGunItemVboRenderer {
         );
         if (result.drawn()) {
             ExternalGunAppearance.Snapshot selected = result.usedPrevious() ? previous : appearance;
-            if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
+            // 进入 LOD 或跳过配件的远距分支后，跳过枪口位置链、激光和抛壳等冗余逻辑
+            if (context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND && !useLod && !skipAttachments) {
                 ExternalGunEffects.renderThirdPerson(selected, pose, buffers, packedLight, packedOverlay);
             }
             return new StaticGunRenderResult(StaticGunRenderResult.Status.SUBMITTED, selected.useLod());

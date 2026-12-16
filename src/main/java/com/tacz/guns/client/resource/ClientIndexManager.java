@@ -8,6 +8,9 @@ import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
 import com.tacz.guns.api.item.IAmmo;
 import com.tacz.guns.api.item.IAttachment;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.animation.third.ThirdPersonAnimationThrottler;
+import com.tacz.guns.client.renderer.item.ExternalGunItemVboRenderer;
+import com.tacz.guns.client.renderer.item.StaticGunVboCache;
 import com.tacz.guns.client.resource.index.*;
 import com.tacz.guns.resource.modifier.AttachmentPropertyManager;
 import com.tacz.guns.resource.pojo.AmmoIndexPOJO;
@@ -41,6 +44,9 @@ public class ClientIndexManager {
 
     public static void clear() {
         ClientAssetLoadDispatcher.invalidate();
+        StaticGunVboCache.clearAll();
+        ExternalGunItemVboRenderer.clearCache();
+        ThirdPersonAnimationThrottler.clearAll();
         RESOURCE_REVISION.incrementAndGet();
         GUN_DISPLAY.clear();
         WARNED_MISSING_GUN_DISPLAYS.clear();

@@ -6,6 +6,7 @@ import com.tacz.guns.client.model.functional.MuzzleFlashRender;
 import com.tacz.guns.client.model.functional.ShellRender;
 import com.tacz.guns.client.particle.ThirdPersonMuzzleParticleManager;
 import com.tacz.guns.client.renderer.other.HumanoidOffhandRender;
+import com.tacz.guns.util.RenderDistance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -40,6 +41,11 @@ public class ItemInHandLayerMixin {
             ShellRender.isSelf = true;
         }
         if (IGun.mainHandHoldGun(livingEntity) && arm == HumanoidArm.LEFT) {
+            ci.cancel();
+            return;
+        }
+        // 第三人称超远距离（默认 > 64 格）直接剔除整把枪械的渲染
+        if (IGun.getIGunOrNull(itemStack) != null && RenderDistance.shouldCullThirdPersonGun(livingEntity)) {
             ci.cancel();
         }
     }

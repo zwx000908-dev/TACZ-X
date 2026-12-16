@@ -7,6 +7,7 @@ import com.tacz.guns.api.event.common.GunMeleeEvent;
 import com.tacz.guns.api.event.common.GunReloadEvent;
 import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.client.animation.third.ThirdPersonAnimationThrottler;
 import com.tacz.guns.client.resource.GunDisplayInstance;
 import com.tacz.guns.compat.playeranimator.AnimationName;
 import com.tacz.guns.compat.playeranimator.PlayerAnimatorCompat;
@@ -63,6 +64,10 @@ public class AnimationManager {
         GunDisplayInstance display = TimelessAPI.getGunDisplay(player.getMainHandItem()).orElse(null);
         if (display == null || !hasPlayerAnimator3rd(display)) {
             stopAllAnimation(player);
+            return;
+        }
+        if (player != Minecraft.getInstance().player
+                && ThirdPersonAnimationThrottler.tryConsumeEntityUpdateDeltaMs(player) < 0L) {
             return;
         }
         playLowerAnimation(player, display, player.walkAnimation.speed());

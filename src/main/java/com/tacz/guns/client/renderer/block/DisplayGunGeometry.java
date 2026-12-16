@@ -64,7 +64,9 @@ public class DisplayGunGeometry {
         ItemStack stack = snapshot.stack();
         IGun gun = IGun.getIGunOrNull(stack);
         if (gun == null) return false;
-        EnumMap<AttachmentType, ClientAttachmentIndex> attachments = resolveAttachments(gun, stack);
+        EnumMap<AttachmentType, ClientAttachmentIndex> attachments = snapshot.skipAttachments()
+                ? new EnumMap<>(AttachmentType.class)
+                : resolveAttachments(gun, stack);
         if (attachments == null) return false;
         ExternalGunModel external = snapshot.model();
         DisplayGunModelInstance instance = external.displayInstance();
@@ -73,7 +75,9 @@ public class DisplayGunGeometry {
         PoseStack pose = new PoseStack();
         if (!applyTransform(snapshot, context, compensateItemRenderer, pose)) return false;
         renderModel(external, instance, pose, snapshot.texture(), collector);
-        renderAttachments(instance, pose, snapshot.useLod(), gun, stack, attachments, collector);
+        if (!snapshot.skipAttachments()) {
+            renderAttachments(instance, pose, snapshot.useLod(), gun, stack, attachments, collector);
+        }
         return true;
     }
 

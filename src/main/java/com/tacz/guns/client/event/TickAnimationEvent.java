@@ -3,6 +3,7 @@ package com.tacz.guns.client.event;
 import com.tacz.guns.GunMod;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.client.animation.statemachine.GunAnimationConstant;
+import com.tacz.guns.client.animation.third.ThirdPersonAnimationThrottler;
 import com.tacz.guns.client.renderer.item.AnimateGeoItemRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -61,6 +62,12 @@ public class TickAnimationEvent {
             // 如果物品不一样了，先尝试初始化状态机
             if (renderer.needReInit(mainHandItem)) {
                 renderer.tryInit(mainHandItem, player, event.renderTickTime);
+            }
+            var stateMachine = renderer.getStateMachine(mainHandItem);
+            if (stateMachine != null
+                    && ThirdPersonAnimationThrottler.tryConsumeInstanceUpdateDeltaMs(
+                            stateMachine, ThirdPersonAnimationThrottler.NEAR_INTERVAL_MS) < 0L) {
+                return;
             }
             renderer.visualUpdate(mainHandItem);
         }
