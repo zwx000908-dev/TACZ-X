@@ -1,0 +1,8 @@
+{
+  "name": "tacz.gun.type38.name",
+  "display": "tacz:type38_display",
+  "data": "tacz:type38_data",
+  "tooltip": "tacz.gun.type38.desc",
+  "type": "sniper",
+  "sort": 7
+}

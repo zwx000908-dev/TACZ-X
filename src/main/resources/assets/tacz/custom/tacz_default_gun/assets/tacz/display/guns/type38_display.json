@@ -1,0 +1,74 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "tacz:gun/type38_geo",
+  "texture": "tacz:gun/uv/type38",
+  "lod": {
+    "model": "tacz:gun/lod/type38",
+    "texture": "tacz:gun/lod/type38"
+  },
+  "hud": "tacz:gun/hud/type38",
+  "slot": "tacz:gun/slot/type38",
+  "state_machine": "tacz:type38_state_machine",
+  "state_machine_param": {
+    "bolt_shell_ejecting_time": 0.26,
+    "intro_shell_ejecting_time": 0.4,
+    "intro_shell_ejecting_time_scoped": 0.3
+  },
+  "animation": "tacz:type38",
+  "use_default_animation": "rifle",
+  "third_person_animation": "default",
+  "player_animator_3rd": "tacz:rifle_default.player_animation",
+  "show_crosshair": false,
+  "transform": {
+    "scale": {
+      "thirdperson": [0.6, 0.6, 0.6],
+      "ground": [0.6, 0.6, 0.6],
+      "fixed": [1.2, 1.2, 1.2]
+    }
+  },
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.9,
+    "smoke_scale": 1.8,
+    "initial_speed_scale": 2.3,
+    "smoke_particle_count": 24
+  },
+  "iron_zoom": 1.85,
+  "model_fov": 60,
+  "zoom_model_fov": 28,
+  "shell": {
+    "initial_velocity": [4.2, 2.2, -3.2],
+    "random_velocity": [2.0, 1.0, 2.5],
+    "acceleration": [0.0, -22.5, 0.0],
+    "angular_velocity": [360, -1200, 90],
+    "living_time": 1.0
+  },
+  "sounds": {
+    "draw": "tacz:kar98/kar98_draw",
+    "put_away": "tacz:kar98/kar98_put_away",
+    "shoot": "tacz:kar98/kar98_shoot",
+    "shoot_3p": "tacz:kar98/kar98_shoot_3p",
+    "silence": "tacz:fn_fal/fn_fal_silence",
+    "silence_3p": "tacz:fn_fal/fn_fal_silence_3p",
+    "dry_fire": "tacz:dry_fire",
+    "head_hit": "tacz:head_hit",
+    "flesh_hit": "tacz:flesh_hit",
+    "kill": "tacz:kill",
+    "melee_bayonet": "tacz:melee_bayonet/melee_bayonet_01",
+    "melee_push": "tacz:melee_stock/melee_stock_01",
+    "melee_stock": "tacz:melee_stock/melee_stock_02"
+  },
+  "offhand_show": {
+    "pos": [3, 22.5, 3.5],
+    "rotate": [0, 0, 60],
+    "scale": [0.5, 0.5, 0.5]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [-3, 22.5, 3],
+      "rotate": [-180, 0, 120],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

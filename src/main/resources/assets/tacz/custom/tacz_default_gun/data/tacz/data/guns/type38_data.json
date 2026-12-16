@@ -1,0 +1,108 @@
+{
+  "allow_ammo_unload": true,
+  "ammo": "tacz:65x50",
+  "ammo_amount": 4,
+  "can_crawl": true,
+  "can_slide": false,
+  "bolt": "manual_action",
+  "rpm": 260,
+  "bullet": {
+    "life": 1.0,
+    "bullet_amount": 1,
+    "damage": 23.5,
+    "tracer_count_interval": 0,
+    "extra_damage": {
+      "armor_ignore": 0.45,
+      "head_shot_multiplier": 1.95,
+      "damage_adjust": [
+        {"distance": 60, "damage": 23.5},
+        {"distance": 120, "damage": 20.5},
+        {"distance": "infinite", "damage": 16.0}
+      ]
+    },
+    "speed": 440,
+    "gravity": 0.085,
+    "knockback": 0,
+    "friction": 0.012,
+    "ignite": false,
+    "pierce": 2
+  },
+  "script": "tacz:kar98_gun_logic",
+  "script_param": {
+    "bolt_time": 0.78,
+    "bolt_feed_time": 0.58,
+    "intro_empty": 0.75,
+    "intro": 0.75,
+    "loop": 0.68,
+    "ending": 0.6,
+    "intro_empty_feed": 2.78,
+    "loop_feed": 0.42,
+    "clip_load": 3.0,
+    "clip_load_feed": 2.78,
+    "bullet_lost": 0.3
+  },
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 3.5,
+      "tactical": 2.85
+    },
+    "cooldown": {
+      "empty": 3.05,
+      "tactical": 4.5
+    }
+  },
+  "draw_time": 0.54,
+  "put_away_time": 0.72,
+  "aim_time": 0.2,
+  "sprint_time": 0.2,
+  "bolt_action_time": 0.78,
+  "weight": 3.95,
+  "movement_speed": {
+    "base": 0.0,
+    "aim": -0.35,
+    "reload": -0.2
+  },
+  "fire_mode": [
+    "semi"
+  ],
+  "recoil": {
+    "pitch": [
+      {"time": 0, "value": [3.0, 3.0]},
+      {"time": 0.06, "value": [2.2, 2.2]},
+      {"time": 0.14, "value": [2.6, 2.6]},
+      {"time": 0.22, "value": [1.5, 1.5]},
+      {"time": 0.52, "value": [-0.15, -0.15]},
+      {"time": 0.65, "value": [0.15, 0.15]},
+      {"time": 0.78, "value": [0, 0]}
+    ],
+    "yaw": [
+      {"time": 0, "value": [-0.55, 0.55]},
+      {"time": 0.08, "value": [-0.15, 0.15]},
+      {"time": 0.24, "value": [0, 0]}
+    ]
+  },
+  "inaccuracy": {
+    "stand": 5.5,
+    "move": 6.2,
+    "sneak": 3.0,
+    "lie": 2.0,
+    "aim": 0.08
+  },
+  "allow_attachment_types": [
+    "scope",
+    "muzzle"
+  ],
+  "melee": {
+    "distance": 2.2,
+    "cooldown": 1.1,
+    "default": {
+      "animation_type": "melee_stock",
+      "distance": 0,
+      "range_angle": 60,
+      "damage": 5,
+      "knockback": 1.0,
+      "prep": 0.1
+    }
+  }
+}

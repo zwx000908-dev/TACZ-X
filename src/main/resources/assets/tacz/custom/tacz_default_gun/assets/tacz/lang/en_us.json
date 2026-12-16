@@ -357,6 +357,10 @@
   "tacz.block.ammo_workbench.desc": "Gunpowder Glitter",
   "tacz.block.attachment_workbench.desc": "Gilding the lily",
 
+  "tacz.gun.type38.name": "Type 38 Arisaka",
+  "tacz.gun.type38.desc": "Classic 6.5x50mmSR bolt-action rifle with dust cover, flat trajectory, and crisp manual bolt cycling.",
+  "tacz.ammo.65x50.name": "§a6.5×50mmSR Arisaka",
+
   "config.tacz.client.render.enable_tooltip_id": "Display Ids in Tooltip",
   "config.tacz.client.render.enable_tooltip_id.desc": "Display the gun/ammo/attachment id in item tooltip when advanced tooltip is on."
 }

@@ -356,6 +356,9 @@
 
   "tacz.block.gun_smith_table.desc": "一切开始的地方",
   "tacz.block.ammo_workbench.desc": "子弹是笨蛋",
-  "tacz.block.attachment_workbench.desc": "锦上添花"
+  "tacz.block.attachment_workbench.desc": "锦上添花",
 
+  "tacz.gun.type38.name": "三八式步枪",
+  "tacz.gun.type38.desc": "经典 6.5×50mm 有坂弹栓动步枪，带防尘盖与精准平直弹道，拉栓干脆有力。",
+  "tacz.ammo.65x50.name": "§a6.5×50mm 有坂步枪弹"
 }
