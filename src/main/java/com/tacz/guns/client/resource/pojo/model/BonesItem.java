@@ -10,6 +10,9 @@ public class BonesItem {
     @SerializedName("cubes")
     private List<CubesItem> cubes;
 
+    @SerializedName("poly_mesh")
+    private PolyMeshItem polyMesh;
+
     @SerializedName("name")
     private String name;
 
@@ -28,6 +31,11 @@ public class BonesItem {
     @Nullable
     public List<CubesItem> getCubes() {
         return cubes;
+    }
+
+    @Nullable
+    public PolyMeshItem getPolyMesh() {
+        return polyMesh;
     }
 
     public String getName() {

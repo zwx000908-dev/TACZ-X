@@ -48,6 +48,10 @@ public class BedrockModel {
      * 模型的大小
      */
     protected @Nullable Vec2 size = null;
+    /**
+     * 是否包含 poly_mesh 多边形网格骨骼（用于跳过仅支持 cubes 的 SBM 外部渲染器）
+     */
+    protected boolean hasPolyMesh = false;
 
     public BedrockModel(BedrockModelPOJO pojo, BedrockVersion version) {
         if (version == BedrockVersion.LEGACY) {
@@ -145,6 +149,17 @@ public class BedrockModel {
                 // 没有父骨骼的模型才进行渲染
                 shouldRender.add(model);
                 model.parent = null;
+            }
+
+            // 支持 Bedrock poly_mesh 多边形网格
+            PolyMeshItem polyMesh = bones.getPolyMesh();
+            if (polyMesh != null && polyMesh.getPolys() != null && !polyMesh.getPolys().isEmpty()) {
+                List<Float> pivot = bones.getPivot();
+                float px = pivot != null && pivot.size() >= 3 ? pivot.get(0) : 0.0F;
+                float py = pivot != null && pivot.size() >= 3 ? pivot.get(1) : 0.0F;
+                float pz = pivot != null && pivot.size() >= 3 ? pivot.get(2) : 0.0F;
+                model.cubes.add(new BedrockPolyMesh(polyMesh, px, py, pz, texWidth, texHeight));
+                this.hasPolyMesh = true;
             }
 
             // 我的天，Cubes 还能为空……
@@ -249,6 +264,17 @@ public class BedrockModel {
             } else {
                 // 没有父骨骼的模型才进行渲染
                 shouldRender.add(model);
+            }
+
+            // 支持 Bedrock poly_mesh 多边形网格
+            PolyMeshItem polyMesh = bones.getPolyMesh();
+            if (polyMesh != null && polyMesh.getPolys() != null && !polyMesh.getPolys().isEmpty()) {
+                List<Float> pivot = bones.getPivot();
+                float px = pivot != null && pivot.size() >= 3 ? pivot.get(0) : 0.0F;
+                float py = pivot != null && pivot.size() >= 3 ? pivot.get(1) : 0.0F;
+                float pz = pivot != null && pivot.size() >= 3 ? pivot.get(2) : 0.0F;
+                model.cubes.add(new BedrockPolyMesh(polyMesh, px, py, pz, texWidth, texHeight));
+                this.hasPolyMesh = true;
             }
 
             // 我的天，Cubes 还能为空……
@@ -436,5 +462,9 @@ public class BedrockModel {
 
     public HashMap<String, BonesItem> getIndexBones() {
         return indexBones;
+    }
+
+    public boolean hasPolyMesh() {
+        return hasPolyMesh;
     }
 }

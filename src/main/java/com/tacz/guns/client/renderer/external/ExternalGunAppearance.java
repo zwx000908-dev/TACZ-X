@@ -97,6 +97,12 @@ public class ExternalGunAppearance {
         if (display == null) {
             return Resolution.UNSUPPORTED;
         }
+        // 包含 poly_mesh 的模型直接走 BedrockGunModel / StaticGunVboCache，跳过仅支持 cubes 的 SBM 外部网格路径
+        if ((display.getGunModel() != null && display.getGunModel().hasPolyMesh())
+                || (display.getLodModel() != null && display.getLodModel().getLeft() != null
+                && display.getLodModel().getLeft().hasPolyMesh())) {
+            return Resolution.UNSUPPORTED;
+        }
 
         List<AttachmentModels> dependencies = skipAttachments ? List.of() : attachmentModels(gun, source);
         if (dependencies == null) {

@@ -1,0 +1,9 @@
+{
+  "name": "tacz.gun.avs36.name",
+  "display": "tacz:avs36_display",
+  "data": "tacz:avs36_data",
+  "tooltip": "tacz.gun.avs36.desc",
+  "type": "rifle",
+  "item_type": "modern_kinetic",
+  "sort": 19
+}
