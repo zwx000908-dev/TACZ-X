@@ -250,10 +250,12 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             InteractionHand hand = ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                     ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             MuzzleParticleManager.spawnAndBind(FirstPersonRenderHandler.getParticleSystem(), poseStack, gunModel, hand, pendingParticles);
-            // 调用枪械模型渲染
+            // 调用枪械模型渲染（poly_mesh 模型采用双面渲染，避免薄壁防尘盖/网格法线方向差异导致背面剔除镂空）
             RenderType renderType = display.enablesTransparency()
                     ? RenderType.entityTranslucent(display.getModelTexture())
-                    : RenderType.entityCutout(display.getModelTexture());
+                    : (gunModel.hasPolyMesh()
+                    ? RenderType.entityCutoutNoCull(display.getModelTexture())
+                    : RenderType.entityCutout(display.getModelTexture()));
             int modelLight = MuzzleParticleManager.getFirstPersonModelLight(stack, light);
             gunModel.render(poseStack, stack, ctx, renderType, modelLight, OverlayTexture.NO_OVERLAY, bufferSource);
             // 缓存枪口位置，为第一人称曳光弹渲染作准备
@@ -388,7 +390,11 @@ public class GunItemRendererWrapper extends AnimateGeoItemRenderer<BedrockGunMod
             GunItemTransforms.apply(transformType, gunIndex.getTransform().getScale(), gunModel, poseStack);
             // 渲染枪械模型
             float alpha = ItemPreviewRenderContext.alpha();
-            RenderType renderType = ItemPreviewRenderContext.isPreview() ? RenderType.entityTranslucent(gunTexture) : RenderType.entityCutout(gunTexture);
+            RenderType renderType = ItemPreviewRenderContext.isPreview()
+                    ? RenderType.entityTranslucent(gunTexture)
+                    : (gunModel.hasPolyMesh()
+                    ? RenderType.entityCutoutNoCull(gunTexture)
+                    : RenderType.entityCutout(gunTexture));
 
             gunModel.render(poseStack, stack, transformType, renderType, pPackedLight, pPackedOverlay, 1.0F, 1.0F, 1.0F, alpha, pBuffer, skipAttachments);
 

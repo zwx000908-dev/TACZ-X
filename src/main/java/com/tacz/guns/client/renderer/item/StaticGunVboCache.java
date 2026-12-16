@@ -211,7 +211,9 @@ public final class StaticGunVboCache {
         GunItemTransforms.apply(transformType, display.getTransform().getScale(), gunModel, localPose);
 
         CapturingBufferSource capture = new CapturingBufferSource();
-        RenderType baseType = RenderType.entityCutout(gunTexture);
+        RenderType baseType = gunModel.hasPolyMesh()
+                ? RenderType.entityCutoutNoCull(gunTexture)
+                : RenderType.entityCutout(gunTexture);
         try {
             gunModel.render(localPose, stack, transformType, baseType, bakedLight, OverlayTexture.NO_OVERLAY,
                     1.0F, 1.0F, 1.0F, 1.0F, capture, skipAttachments);

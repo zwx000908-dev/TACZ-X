@@ -45,13 +45,13 @@ public class BedrockPolyMesh implements BedrockCube {
             int vCount = poly.size();
             if (vCount == 3) {
                 float[] q = buildQuad(positions, normals, uvs, poly.get(0), poly.get(1), poly.get(2), poly.get(2),
-                        pivotX, pivotY, pivotZ, invTexW, invTexH);
+                        true, pivotX, pivotY, pivotZ, invTexW, invTexH);
                 if (q != null) {
                     quads.add(q);
                 }
             } else if (vCount == 4) {
                 float[] q = buildQuad(positions, normals, uvs, poly.get(0), poly.get(1), poly.get(2), poly.get(3),
-                        pivotX, pivotY, pivotZ, invTexW, invTexH);
+                        false, pivotX, pivotY, pivotZ, invTexW, invTexH);
                 if (q != null) {
                     quads.add(q);
                 }
@@ -60,7 +60,7 @@ public class BedrockPolyMesh implements BedrockCube {
                 List<Integer> v0 = poly.get(0);
                 for (int i = 1; i + 1 < vCount; i++) {
                     float[] q = buildQuad(positions, normals, uvs, v0, poly.get(i), poly.get(i + 1), poly.get(i + 1),
-                            pivotX, pivotY, pivotZ, invTexW, invTexH);
+                            true, pivotX, pivotY, pivotZ, invTexW, invTexH);
                     if (q != null) {
                         quads.add(q);
                     }
@@ -79,6 +79,7 @@ public class BedrockPolyMesh implements BedrockCube {
                                      List<List<Float>> normals,
                                      List<List<Float>> uvs,
                                      List<Integer> i0, List<Integer> i1, List<Integer> i2, List<Integer> i3,
+                                     boolean isTriangle,
                                      float pivotX, float pivotY, float pivotZ,
                                      float invTexW, float invTexH) {
         float[] q = new float[FLOATS_PER_QUAD];
@@ -116,9 +117,15 @@ public class BedrockPolyMesh implements BedrockCube {
         } else {
             float dot = cx * nx + cy * ny + cz * nz;
             if (dot < 0.0F) {
-                // Reverse winding order [v0, v1, v2, v3] -> [v3, v2, v1, v0]
-                swapVertex(q, 0, 3);
-                swapVertex(q, 1, 2);
+                if (isTriangle) {
+                    // Reverse triangle [v0, v1, v2, v2] -> [v2, v1, v0, v0] so (0,1,2) stays non-degenerate
+                    swapVertex(q, 0, 2);
+                    System.arraycopy(q, 2 * FLOATS_PER_VERTEX, q, 3 * FLOATS_PER_VERTEX, FLOATS_PER_VERTEX);
+                } else {
+                    // Reverse quad [v0, v1, v2, v3] -> [v3, v2, v1, v0]
+                    swapVertex(q, 0, 3);
+                    swapVertex(q, 1, 2);
+                }
             }
         }
         return q;
